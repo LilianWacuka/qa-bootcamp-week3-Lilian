@@ -1,58 +1,77 @@
-# QA Bootcamp: Week 3 starter
+# QA Bootcamp: Week 3
 
-This is your starting point for Week 3. Create your own copy with **Use this template**, then clone your copy.
+This project contains small Python examples and pytest checks for basic functions, a user profile helper, an online shopping cart API, and a local shop database.
 
-## What's in here
+## 1. Basics
 
-| Folder | What it's for |
-|---|---|
-| `data/` | `shop.db`, a SQLite database for an online hardware shop (customers, products, orders, order_items). |
-| `sql/` | Your SQL queries go here. |
-| `python_basics/` | Your Python practice scripts go here. |
-| `src/` | Code you will test: `chatbot/` (a returns-policy chatbot) and `agent/` (a customer-support agent). Treat both as black boxes: test them through their functions and don't read their code. |
-| `tests/` | Your pytest tests. `test_setup.py` checks your environment is ready. |
+The `tests/basics/` folder contains simple examples for learning pytest:
 
-## You need
+- `sum_test.py` defines `add(a, b)` and `division(a, b)`. Division by zero raises a `ValueError`.
+- `weather_test.py` defines `get_weather(temp)`, which returns `"hot"` above 20 and `"cold"` otherwise.
+- `test_pytest_basics.py` checks addition and division, including the division-by-zero error. Its weather test is currently commented out.
 
-Python 3.9 or newer. Check with `python3 --version` (on Windows: `python --version`).
+Run these tests from the project root:
 
-## Set up
+```bash
+pytest tests/basics/test_pytest_basics.py
+```
 
-Create a virtual environment in the project folder:
+## 2. Cart API tests: `conftest.py`, `test_cart.py`, and cart setup
+
+There is no separate `cart.py` in this project. Cart creation and cleanup are implemented as the `cart` fixture in `tests/conftest.py`.
+
+- `tests/conftest.py` defines shared pytest fixtures. `cart` creates a cart through the Practice Software Testing API, yields its ID to a test, then deletes the cart during cleanup. The `db` fixture opens the local SQLite database in read-only mode; it is used by the shop data tests in section 4.
+- `tests/test_cart.py` checks adding a product to a cart and verifies that a request without a quantity is rejected.
+
+The cart tests call the live API at `https://api.practicesoftwaretesting.com`, so they need an internet connection and the API to be available. Run them from the project root with:
+
+```bash
+pytest tests/test_cart.py
+```
+
+## 3. Profile validator: `profile_validator.py` and `test_profile_validator.py`
+
+- `tests/profile_validator.py` defines `is_notified(user)`. It reads `user["settings"]["notifications"]` when present, and returns `False` when settings or the notifications field is missing. It also prints three example results when run directly.
+- `tests/test_profile_validator.py` uses pytest parameterization to check users whose notifications are on, off, or unspecified.
+
+Run the tests:
+
+```bash
+pytest tests/test_profile_validator.py
+```
+
+To run the example script directly:
+
+```bash
+python tests/profile_validator.py
+```
+
+## 4. Shop data: `test_shop_data.py`
+
+`tests/test_shop_data.py` runs SQL checks against `data/shop.db`. It verifies that every order refers to an existing customer and that customer email addresses are unique. The `db` fixture in `tests/conftest.py` supplies a read-only SQLite connection and closes it after each test.
+
+Run these checks from the project root:
+
+```bash
+pytest tests/test_shop_data.py
+```
+
+## Setup and running tests
+
+Use Python 3.9 or newer. From the project root, create and activate a virtual environment, then install dependencies:
 
 ```bash
 python3 -m venv venv
-```
-
-Activate it.
-
-Mac or Linux:
-
-```bash
 source venv/bin/activate
-```
-
-Windows:
-
-```
-venv\Scripts\activate
-```
-
-Install the packages:
-
-```bash
 pip install -r requirements.txt
 ```
 
-## Run the tests
+On Windows, activate the environment with `venv\\Scripts\\activate` instead of the `source` command.
+
+Run all discovered tests with:
 
 ```bash
 pytest
 ```
 
-You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
-
-```python
-from chatbot import ask, all_answers
-from agent import run_agent
-```
+`pytest.ini` sets `tests/` as the test directory and adds `src/` to Python's import path. The cart tests make live HTTP requests; the other tests described above use local Python code or the bundled database.
