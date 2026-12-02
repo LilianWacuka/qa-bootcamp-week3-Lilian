@@ -1,55 +1,52 @@
-# QA Bootcamp: Week 3
+# QA Bootcamp Week 3
 
-This repository contains Python basics exercises, SQLite data-quality queries, profile validation examples, and setup tests for QA Bootcamp Week 3.
+This project provides Python practice exercises, SQLite data-quality queries, profile validation examples, and environment setup checks.
 
-## Repository contents
+## Project structure
 
-| Path | Description |
-|---|---|
-| `python_basics/` | Directory for Python basics practice files. It currently contains only `.gitkeep` because no exercises have been added yet. |
-| `sql/data-quality.sql` | SQL queries that check the `data/shop.db` database for data-quality issues. |
-| `src/profile_validator.py` | Python example that safely checks notification settings for sample user profiles. |
-| `data/shop.db` | SQLite database containing the `customers`, `products`, `orders`, and `order_items` tables. |
-| `tests/test_setup.py` | Pytest setup test for the Python version and database structure. |
-| `requirements.txt` | Python package dependencies: `pytest` and `requests`. |
-| `pytest.ini` | Pytest configuration that makes `src/` importable and uses `tests/` as the test directory. |
+| File or folder             | Purpose                                                                  |
+| -------------------------- | ------------------------------------------------------------------------ |
+| `python_basics/`           | Python basics practice scripts.                                          |
+| `sql/data-quality.sql`     | SQL queries that validate data in `data/shop.db`.                        |
+| `src/profile_validator.py` | Example profile notification validator.                                  |
+| `data/shop.db`             | SQLite database containing customers, products, orders, and order items. |
+| `tests/test_setup.py`      | Pytest environment and database setup check.                             |
+| `requirements.txt`         | Required Python packages.                                                |
+| `pytest.ini`               | Pytest configuration for the source and test directories.                |
 
-## Python basics folder
+## Python basics
 
-Add individual practice scripts to `python_basics/`. For example:
+The `python_basics/` folder is intended for beginner Python practice files. It does not contain any exercise scripts yet.
 
-```text
-python_basics/
-  variables.py
-  loops.py
-  functions.py
-```
+Example files can include:
 
-The scripts can be run directly with Python. The folder does not require its own virtual environment or package configuration.
+- `python_basics/variables.py`
+- `python_basics/loops.py`
+- `python_basics/functions.py`
 
-## SQL file
+Each Python file can be run independently from the repository root.
 
-[`sql/data-quality.sql`](/home/lilian/qa-bootcamp-week3-Lilian/sql/data-quality.sql) contains checks for:
+## SQL data-quality file
 
-- Orders that refer to a missing customer
-- Duplicate customer email addresses
-- Order items with a quantity less than one or `NULL`
-- Products with negative or `NULL` stock
-- Orders that contain no order items
+[`sql/data-quality.sql`](sql/data-quality.sql) runs read-only checks against `data/shop.db`:
 
-Each query is a read-only `SELECT` and can be run against `data/shop.db`.
+1. Finds orders whose customer ID does not belong to a customer.
+2. Finds duplicate customer email addresses.
+3. Finds order items whose quantity is zero or `NULL`.
+4. Finds products whose stock is negative or `NULL`.
+5. Finds orders that do not have an order item.
 
 ## Profile validator
 
-[`src/profile_validator.py`](/home/lilian/qa-bootcamp-week3-Lilian/src/profile_validator.py) defines three example user dictionaries:
+[`src/profile_validator.py`](src/profile_validator.py) defines three sample users and an `isnotified(user)` function.
 
-- `user1` has notifications enabled.
-- `user2` has no settings, so notifications default to `False`.
-- `user3` has notifications disabled.
+The function:
 
-The `isnotified(user)` function retrieves the notification setting using dictionary `.get()` calls. It returns `False` when settings or the notification value are missing.
+- Returns `True` when `settings.notifications` is `True`.
+- Returns `False` when settings are missing.
+- Returns `False` when `notifications` is missing or `False`.
 
-Running the script prints:
+The script prints:
 
 ```text
 True
@@ -57,7 +54,9 @@ False
 False
 ```
 
-## Prerequisites
+## Setup
+
+### Prerequisites
 
 - Python 3.9 or newer
 - `pip`
@@ -69,15 +68,15 @@ Check the Python version:
 python3 --version
 ```
 
-On Windows, use:
+On Windows:
 
 ```bash
 python --version
 ```
 
-## Setup
+### Create a virtual environment
 
-Open a terminal in the repository root, then create a virtual environment:
+From the repository root:
 
 ```bash
 python3 -m venv venv
@@ -101,33 +100,31 @@ Activate it on Windows PowerShell:
 venv\Scripts\Activate.ps1
 ```
 
-Install the dependencies:
+### Install dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-## Run Python basics scripts
+## Running Python basics files
 
-Place a script in `python_basics/`, then run it from the repository root.
-
-For example, if the file is `python_basics/variables.py`:
+Run a file inside `python_basics/` from the repository root:
 
 ```bash
 python python_basics/variables.py
 ```
 
-On Linux or macOS, if `python` is not available, use:
+Use `python3` if required:
 
 ```bash
 python3 python_basics/variables.py
 ```
 
-Replace `variables.py` with the name of the file you want to run.
+Replace `variables.py` with the name of the Python file you want to run.
 
-## Run profile_validator.py
+## Running profile_validator.py
 
-Run the profile validator from the repository root:
+From the repository root:
 
 ```bash
 python src/profile_validator.py
@@ -139,21 +136,21 @@ Or:
 python3 src/profile_validator.py
 ```
 
-## Run the SQL file
+## Running SQL checks
 
-With the SQLite command-line tool installed, run:
+If SQLite's command-line tool is installed:
 
 ```bash
 sqlite3 data/shop.db < sql/data-quality.sql
 ```
 
-The terminal prints matching records for each check. No output for an individual query means that the database has no matching records for that check.
+An empty result for a query means no records violated that check.
 
-You can also open `data/shop.db` in a SQLite GUI or VS Code SQLite extension and execute [`sql/data-quality.sql`](/home/lilian/qa-bootcamp-week3-Lilian/sql/data-quality.sql) directly.
+The SQL file can also be opened in a SQLite GUI or VS Code SQLite extension and run against `data/shop.db`.
 
-## Run the tests
+## Running tests
 
-Activate the virtual environment and run:
+With the virtual environment active:
 
 ```bash
 pytest
@@ -161,6 +158,6 @@ pytest
 
 The setup test verifies:
 
-- Python 3.9 or newer is installed
-- `data/shop.db` exists
-- The database contains `customers`, `products`, `orders`, and `order_items`
+- Python 3.9 or newer is installed.
+- `data/shop.db` exists.
+- The database contains `customers`, `products`, `orders`, and `order_items`.
