@@ -20,9 +20,9 @@ user3 = {
 }
 
 
-def isnotified(user):
+def is_notified(user):
     settings = user.get("settings", {})
     return settings.get("notifications", False)
-print(isnotified(user1))
-print(isnotified(user2))
-print(isnotified(user3))
+print(is_notified(user1))
+print(is_notified(user2))
+print(is_notified(user3))

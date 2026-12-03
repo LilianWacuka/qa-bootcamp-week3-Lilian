@@ -7,10 +7,18 @@ WHERE c.id IS NULL;
 
 -- // checks that no 2 customers shares an email
 
-SELECT email, COUNT(*) AS duplicate_count
-FROM customers
-GROUP BY email
-HAVING COUNT(*) > 1;
+SELECT
+    c.id,
+    c.email,
+    d.duplicate_count
+FROM customers c
+JOIN (
+    SELECT email, COUNT(*) AS duplicate_count
+    FROM customers
+    GROUP BY email
+    HAVING COUNT(*) > 1
+) d ON c.email = d.email
+ORDER BY c.email, c.id;
 
 -- // checks every order item has a quantity of one
 
@@ -19,9 +27,10 @@ FROM order_items
 WHERE quantity < 1 OR quantity IS NULL;
 
 -- // checks that no product has a negative stock
-SELECT *
+SELECT 
 FROM products
 WHERE stock < 0 OR stock IS NULL;
+SELECT COUNT(*) FROM products;
 
 -- Check that every order has at least one item
 SELECT o.id AS order_id
