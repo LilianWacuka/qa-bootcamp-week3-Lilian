@@ -1,0 +1,25 @@
+{
+  "name": "qa-bootcamp-week3-lilian",
+  "version": "1.0.0",
+  "description": "This is your starting point for Week 3. Create your own copy with **Use this template**, then clone your copy.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LilianWacuka/qa-bootcamp-week3-Lilian.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/LilianWacuka/qa-bootcamp-week3-Lilian/issues"
+  },
+  "homepage": "https://github.com/LilianWacuka/qa-bootcamp-week3-Lilian#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11"
+  }
+}
