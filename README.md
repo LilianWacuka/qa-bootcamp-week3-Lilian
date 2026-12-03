@@ -75,7 +75,7 @@ Each Python file can be run independently from the repository root.
 
 ## Profile validator
 
-[`src/profile_validator.py`](src/profile_validator.py) defines three sample users and an `isnotified(user)` function.
+[`src/profile_validator.py`](src/profile_validator.py) defines three sample users and an `is_notified(user)` function.
 
 The function:
 
