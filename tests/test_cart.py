@@ -16,7 +16,7 @@ def test_add_product_to_cart(cart):
         timeout=10,
     )
     print("Add status code:", add_response.status_code)
-    assert add_response.status_code == 203
+    assert add_response.status_code == 200
 
     cart_response = requests.get(f"{BASE_URL}/carts/{cart}", timeout=10)
     print("Cart:", cart_response.text)
