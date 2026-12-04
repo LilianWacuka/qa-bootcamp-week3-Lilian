@@ -215,6 +215,65 @@ An empty result for a query means no records violated that check.
 
 The SQL file can also be opened in a SQLite GUI or VS Code SQLite extension and run against `data/shop.db`.
 
+# Experiment and agent tests
+
+This guide explains the chatbot experiment in `experiments/test_chatbot_rules.py` and the support-agent tests in `tests/test_agent.py`. The commands below run each file on its own.
+
+## Chatbot experiment
+
+`experiments/test_chatbot_rules.py` checks the mock returns-policy chatbot in `src/chatbot`.
+
+- `LABELS` contains the expected result for each of the 20 answer variants: `True` means the answer is correct for its question, and `False` means it is incorrect.
+- `test_every_answer_has_a_label` checks that every answer ID returned by `all_answers()` has an entry in `LABELS`.
+- `test_rule_check_matches_label` applies a keyword-based rule check to every answer and compares the result with its label.
+- `test_similarity_agrees_with_label` compares each answer with a reference answer. It also checks that the numbers and whether the answer says something is disallowed match, then applies a similarity threshold.
+- `test_question_2_pass_at_k` asks the chatbot the cordless-drill return question 10 times. At least 8 answers must pass the rule check. Since the chatbot chooses answers randomly, this check can produce different results on different runs.
+
+## chatbot answers
+open a terminal in the src folder, with your virtual environment active, and run: src/chatbot/ 
+```python -c "from chatbot import all_answers; print(*all_answers(), sep=chr(10))" ``
+
+From the project root, run:
+
+```bash
+pytest experiments/test_chatbot_rules.py
+```
+
+To run only one test from that file, add `-k` and a test name, for example:
+
+```bash
+pytest experiments/test_chatbot_rules.py -k similarity
+```
+
+## Support-agent tests
+
+`tests/test_agent.py` checks the mock support agent exposed by `run_agent()` in `src/agent`. Each test case sends a request and inspects the agent's returned record of tool calls and order statuses.
+
+The four cases cover cancelling a pending order, requesting a refund, trying to cancel an order that is not pending, and asking for an order's status. The tests check:
+
+- which tools the agent called and whether it avoided forbidden tools;
+- the exact arguments passed to those tools;
+- order statuses after the request; and
+- whether the number of tool calls stayed within the case's step limit.
+
+The `result` fixture runs each case. Pytest gives each case an ID, such as `cancel_1001`, so failures identify the relevant request.
+
+From the project root, run:
+
+```bash
+pytest tests/test_agent.py
+```
+
+To run one test function, use `-k` with part of its name, for example:
+
+```bash
+pytest tests/test_agent.py -k correct_tools
+```
+
+
+The repository's `pytest.ini` sets `tests/` as the default discovery directory. Naming a file explicitly lets pytest collect that file even though the chatbot experiment is under `experiments/`.
+
+
 ## Running tests
 
 With the virtual environment active:
