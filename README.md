@@ -287,3 +287,5 @@ The setup test verifies:
 - Python 3.9 or newer is installed.
 - `data/shop.db` exists.
 - The database contains `customers`, `products`, `orders`, and `order_items`.
+## Explanation of strict=true,
+When you mark a test with xfail(strict=True) and the test start to pass. The Xpass is treated as a suite failure.For a known defect, it shows that a bug or the issue has been fixed.
