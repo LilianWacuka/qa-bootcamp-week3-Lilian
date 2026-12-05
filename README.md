@@ -287,3 +287,74 @@ The setup test verifies:
 - Python 3.9 or newer is installed.
 - `data/shop.db` exists.
 - The database contains `customers`, `products`, `orders`, and `order_items`.
+## Explanation of strict=true,
+When you mark a test with xfail(strict=True) and the test start to pass. The Xpass is treated as a suite failure.For a known defect, it shows that a bug or the issue has been fixed.
+## Tests expected to fail
+
+The repository intentionally marks known defects with pytest `xfail`.
+Strict `xfail` markers mean that an unexpected pass is treated as a failure:
+the test suite is intentionally checking that the defect is still present.
+
+### `tests/test_agent.py`
+
+Expected failures cover the following defects:
+
+- `cancel_2002` calls `issue_refund` on an already-delivered order instead of
+  only calling `get_order`.
+- `cancel_2002` changes order 2002 to `refunded` and takes two steps instead
+  of leaving it delivered and stopping after one step.
+- `check_1003` calls `cancel_order` in addition to `get_order`, cancels order
+  1003, and takes two steps instead of one.
+- `refund_2001` passes the refund amount as the string `"80"` rather than
+  the number `80.0`.
+
+These produce 9 parameterized `xfail` results across tool, argument, status,
+and step-count checks.
+
+### `tests/test_shop_data.py`
+
+The following checks are expected to fail when the sample database contains
+their known defects:
+
+- `test_every_order_belongs_to_existing_customer`
+- `test_no_customers_share_email_address`
+
+### `tests/test_capstone_api.py`
+
+Covers the live cart API with multiple cart quantities and invalid payloads.
+It creates a cart, adds a product, verifies the saved quantity, rejects
+both missing and `null` quantities, confirms the cart is unchanged, and
+deletes the cart. The fixture verifies cleanup by requesting the deleted
+cart again.
+
+This file is separate from `tests/test_cart.py` and provides a more detailed
+cart lifecycle exercise.
+
+### `tests/test_capstone_shop.py`
+
+The following checks are expected to fail for known data defects:
+
+- `test_every_order_belongs_to_existing_customer`
+- `test_no_customers_share_email_address`
+- `test_every_order_item_has_quantity_of_at_least_one`
+- `test_every_order_has_at_least_one_item`
+
+`test_no_product_has_negative_stock` is not marked `xfail`; it is expected to
+pass.
+
+## Running tests
+`pytest -r`
+
+## Current pytest result
+
+At the time of writing, a run with `venv/bin/pytest` `pytest -r` reports:
+
+```text
+28 passed, 15 xfailed
+```
+
+The 15 `xfail` results are made up of 9 agent-check cases and 6 data-quality
+cases (2 in `test_shop_data.py` and 4 in `test_capstone_shop.py`). This count
+does not include Playwright tests or explicitly run experiment tests.
+
+The failures are product failures. The database queries shows found duplicate custmer address, no item in an order, order that belongs to an existing customer, order items with no quantity.

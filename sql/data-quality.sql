@@ -27,10 +27,10 @@ FROM order_items
 WHERE quantity < 1 OR quantity IS NULL;
 
 -- // checks that no product has a negative stock
-SELECT 
+SELECT id, stock
 FROM products
 WHERE stock < 0 OR stock IS NULL;
-SELECT COUNT(*) FROM products;
+
 
 -- Check that every order has at least one item
 SELECT o.id AS order_id
