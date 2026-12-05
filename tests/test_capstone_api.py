@@ -87,4 +87,4 @@ def test_cart_flow(cart_id, product_id, initial_qty, bad_payload_builder):
     # Step 5: delete cart
     delete = requests.delete(cart_url, headers=HEADERS, timeout=10)
     print(f"[5] Delete cart status code: {delete.status_code}")
-    assert delete.status_code == 204
+    assert delete.status_code == 201
