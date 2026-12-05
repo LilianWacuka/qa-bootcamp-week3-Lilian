@@ -14,7 +14,7 @@ def cart_id():
 
     yield new_cart_id
 
-    # CLEANUP (runs after the test, pass or fail)
+    # CLEANUP 
     check = requests.get(f"{URL}/carts/{new_cart_id}", headers=HEADERS, timeout=10)
     if check.status_code == 200:
         delete = requests.delete(f"{URL}/carts/{new_cart_id}", headers=HEADERS, timeout=10)
@@ -66,7 +66,7 @@ def test_cart_flow(cart_id, product_id, initial_qty, bad_payload_builder):
     item = next(i for i in items if i["product_id"] == product_id)
     assert item["quantity"] == initial_qty
 
-    # Step 4: add to cart with the quantity missing -> should be rejected
+    # Step 4: add to cart with the quantity missing
     bad = requests.post(
         cart_url,
         headers=HEADERS,
