@@ -1,98 +1,163 @@
-# QA Bootcamp Week 2 Starter
+# QA Bootcamp Week 3
 
-This branch contains a Playwright API test suite for creating and managing shopping carts.
+This project provides Python practice exercises, SQLite data-quality queries, profile validation examples, and environment setup checks.
 
-## Prerequisites
+## Project structure
 
-Install these before you start:
+| File or folder             | Purpose                                                                  |
+| -------------------------- | ------------------------------------------------------------------------ |
+| `python_basics/`           | Python basics practice scripts.                                          |
+| `sql/data-quality.sql`     | SQL queries that validate data in `data/shop.db`.                        |
+| `src/profile_validator.py` | Example profile notification validator.                                  |
+| `data/shop.db`             | SQLite database containing customers, products, orders, and order items. |
+| `tests/test_setup.py`      | Pytest environment and database setup check.                             |
+| `requirements.txt`         | Required Python packages.                                                |
+| `pytest.ini`               | Pytest configuration for the source and test directories.                |
 
-- [Node.js](https://nodejs.org/) (the current LTS version)
-- [Git](https://git-scm.com/)
-- [VS Code](https://code.visualstudio.com/)
+## Python basics
+
+The `python_basics/` folder is intended for beginner Python practice files. It does not contain any exercise scripts yet.
+
+Example files can include:
+
+- `python_basics/variables.py`
+- `python_basics/loops.py`
+- `python_basics/functions.py`
+
+Each Python file can be run independently from the repository root.
+
+## SQL data-quality file
+
+[`sql/data-quality.sql`](sql/data-quality.sql) runs read-only checks against `data/shop.db`:
+
+1. Finds orders whose customer ID does not belong to a customer.
+2. Finds duplicate customer email addresses.
+3. Finds order items whose quantity is zero or `NULL`.
+4. Finds products whose stock is negative or `NULL`.
+5. Finds orders that do not have an order item.
+
+## Profile validator
+
+[`src/profile_validator.py`](src/profile_validator.py) defines three sample users and an `isnotified(user)` function.
+
+The function:
+
+- Returns `True` when `settings.notifications` is `True`.
+- Returns `False` when settings are missing.
+- Returns `False` when `notifications` is missing or `False`.
+
+The script prints:
+
+```text
+True
+False
+False
+```
 
 ## Setup
 
-Run these steps in order from a terminal.
+### Prerequisites
 
-1. Clone the repo and open the folder:
+- Python 3.9 or newer
+- `pip`
+- SQLite 3 command-line tool, optional
 
-   ```bash
-   git clone <repo-url>
-   cd qa-bootcamp-week2-starter
-   ```
-
-2. Install the dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Install the Chromium browser for Playwright:
-
-   ```bash
-   npx playwright install chromium
-   ```
-
-4. Copy `.env.example` to `.env`:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   `.env` already contains the Toolshop website URL (`TOOLSHOP_URL`) and the Toolshop API URL (`TOOLSHOP_API_URL`). Only change them if your trainer gives you different URLs.
-
-5. Check that your setup works:
-
-   ```bash
-   npm run check
-   ```
-
-   This sends a GET request to the Toolshop API's `/products` endpoint (no login needed). If everything is set up correctly, it prints your Node version, the HTTP status (200), the number of products, and a last line that says `PASS`.
-
-> **Warning:** never commit `.env`. It is where your own settings and, later in the course, your secrets (keys, tokens, passwords) live. It is listed in `.gitignore` so Git ignores it. Do not remove it from there.
-
-## Folders
-
-| Folder     | What it is for |
-|------------|----------------|
-| `tests/`   | Playwright test specifications. `api-cart.spec.ts` contains the shopping cart API tests. |
-| `scripts/` | Helper scripts. `check.ts` checks your setup and is run by `npm run check`. |
-
-## Week 2 Day 9: Shopping Cart API Tests
-
-The test suite in `tests/api-cart.spec.ts` exercises the Toolshop cart API and performs the following tasks:
-
-1. Retrieves products and dynamically selects the first available product.
-2. Creates a new cart using `POST /carts`.
-3. Adds one unit of the selected product to the cart using `POST /carts/{cartId}`.
-4. Retrieves the cart using `GET /carts/{cartId}`.
-5. Verifies the cart ID, cart item count, product ID, and quantity.
-6. Deletes the cart after each test so test data is cleaned up.
-7. Sends a request for a nonexistent cart ID and verifies that the API returns `404`.
-
-The API base URL defaults to `https://api.practicesoftwaretesting.com`. It can be overridden with `API_URL` in `.env`.
-
-## Running the API tests
-
-Run all tests:
+Check the Python version:
 
 ```bash
-npm test
+python3 --version
 ```
 
-Run only the shopping cart API test file:
+On Windows:
 
 ```bash
-npx playwright test tests/api-cart.spec.ts
+python --version
 ```
 
-Run the tests with a list of all executed steps:
+### Create a virtual environment
+
+From the repository root:
 
 ```bash
-npx playwright test tests/api-cart.spec.ts --reporter=list
+python3 -m venv venv
 ```
 
-## Scripts
+Activate it on macOS or Linux:
 
-- `npm run check`: checks your `.env` and that you can reach the Toolshop API.
-- `npm test`: runs the Playwright tests in `tests/`.
+```bash
+source venv/bin/activate
+```
+
+Activate it on Windows Command Prompt:
+
+```bat
+venv\Scripts\activate.bat
+```
+
+Activate it on Windows PowerShell:
+
+```powershell
+venv\Scripts\Activate.ps1
+```
+
+### Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## Running Python basics files
+
+Run a file inside `python_basics/` from the repository root:
+
+```bash
+python python_basics/variables.py
+```
+
+Use `python3` if required:
+
+```bash
+python3 python_basics/variables.py
+```
+
+Replace `variables.py` with the name of the Python file you want to run.
+
+## Running profile_validator.py
+
+From the repository root:
+
+```bash
+python src/profile_validator.py
+```
+
+Or:
+
+```bash
+python3 src/profile_validator.py
+```
+
+## Running SQL checks
+
+If SQLite's command-line tool is installed:
+
+```bash
+sqlite3 data/shop.db < sql/data-quality.sql
+```
+
+An empty result for a query means no records violated that check.
+
+The SQL file can also be opened in a SQLite GUI or VS Code SQLite extension and run against `data/shop.db`.
+
+## Running tests
+
+With the virtual environment active:
+
+```bash
+pytest
+```
+
+The setup test verifies:
+
+- Python 3.9 or newer is installed.
+- `data/shop.db` exists.
+- The database contains `customers`, `products`, `orders`, and `order_items`.
