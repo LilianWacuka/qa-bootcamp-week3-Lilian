@@ -1,14 +1,25 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from "@playwright/test";
 
-test('search for pliers returns only products with pliers in the name', async ({ page }) => {
-  await page.goto('https://practicesoftwaretesting.com/');
+test("search for pliers returns only products with pliers in the name", async ({
+  page,
+}) => {
+  await page.goto("https://practicesoftwaretesting.com/");
 
-  // Enter the search term
-  await page.getByRole('textbox').fill('pliers');
+  await page.getByRole("textbox").fill("pliers");
 
-  // Click the Search button
-  await page.getByRole('button', { name: 'Search' }).click();
+  const searchResponse = page.waitForResponse((res) =>
+    res.url().includes("/products/search"),
+  );
 
+  await page.getByRole("button", { name: "Search" }).click();
+  await searchResponse;
 
-  await expect(page.getByText("4 products found for 'pliers'")).toBeVisible();
+  const productNames = page.locator('[data-test="product-name"]');
+
+  await expect(productNames.first()).toBeVisible();
+
+  const names = await productNames.allTextContents();
+  for (const name of names) {
+    expect(name.toLowerCase()).toContain("pliers");
+  }
 });
