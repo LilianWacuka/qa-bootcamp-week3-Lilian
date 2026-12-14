@@ -31,7 +31,6 @@ SELECT id, stock
 FROM products
 WHERE stock < 0 OR stock IS NULL;
 
-
 -- Check that every order has at least one item
 SELECT o.id AS order_id
 FROM orders o
