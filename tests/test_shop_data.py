@@ -12,7 +12,7 @@ def test_every_order_belongs_to_existing_customer(db):
     cursor = db.cursor()
     cursor.execute(query)
 
-    invalid_orders = cursor.fetchall()
+    invalid_orders = [tuple(r) for r in cursor.fetchall()]
 
     assert len(invalid_orders) == 0, (
         f"Found orders linked to non-existent customers: {invalid_orders}"
@@ -21,17 +21,27 @@ def test_every_order_belongs_to_existing_customer(db):
 @pytest.mark.xfail(strict=True, reason="Found duplicate customer email addresses")
 def test_no_customers_share_email_address(db):
     query = """
-        SELECT email, COUNT(*) AS duplicate_count
-        FROM customers
-        GROUP BY email
-        HAVING COUNT(*) > 1;
+        SELECT c.id, c.email, d.duplicate_count
+        FROM customers c
+        JOIN (
+            SELECT email, COUNT(*) AS duplicate_count
+            FROM customers
+            GROUP BY email
+            HAVING COUNT(*) > 1
+        ) d ON c.email = d.email
+        ORDER BY c.email, c.id;
     """
 
     cursor = db.cursor()
     cursor.execute(query)
 
-    duplicate_emails = cursor.fetchall()
+    duplicates = cursor.fetchall()
 
-    assert len(duplicate_emails) == 0, (
-        f"Found duplicate customer email addresses: {duplicate_emails}"
+    details = "\n".join(
+        f"  customer id={row[0]}, email={row[1]}, shared by {row[2]} customers"
+        for row in duplicates
+    )
+
+    assert len(duplicates) == 0, (
+        f"Found {len(duplicates)} customers sharing an email address:\n{details}"
     )

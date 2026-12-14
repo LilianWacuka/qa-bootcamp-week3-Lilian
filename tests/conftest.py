@@ -7,7 +7,7 @@ BASE_URL = "https://api.practicesoftwaretesting.com"
 HEADERS = {"Accept": "application/json"}
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def cart():
     # SETUP: Create cart
     response = requests.post(
